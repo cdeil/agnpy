@@ -8,7 +8,9 @@ from ..synchrotron import Synchrotron
 from ..utils.math import (
     axes_reshaper,
     gamma_e_to_integrate,
-    nu_to_integrate, log
+    nu_to_integrate,
+    log,
+    trapezoid,
 )
 from ..utils.conversion import nu_to_epsilon_prime
 from ..radiative_process import RadiativeProcess
@@ -26,10 +28,10 @@ class SynchrotronSelfCompton(RadiativeProcess):
     synchrotron : :class:`~agnpy.synchrotron.Synchrotron`
         class describing the synchrotron photons target
     integrator : func
-        function to be used for integration (default = `np.trapz`)
+        function to be used for integration (default = :func:`~agnpy.utils.math.trapezoid`)
     """
 
-    def __init__(self, blob, ssa=False, integrator=np.trapz):
+    def __init__(self, blob, ssa=False, integrator=trapezoid):
         self.blob = blob
         self.ssa = ssa
         self.integrator = integrator
@@ -65,7 +67,7 @@ class SynchrotronSelfCompton(RadiativeProcess):
         # convert b value to the K-N correction parameter:
         f_KN = np.where(b < 1e4, 1 / (1 + b) ** 1.5, (9 / (2 * b**2)) * (log(b) - 11/6))
         # fold K-N correction parameters with the corresponding photon energy densities:
-        F_KN = np.trapz(f_KN * u_epsilon, epsilon)
+        F_KN = trapezoid(f_KN * u_epsilon, epsilon)
         # F_KN is basically total energy density corrected to KN regime for each gamma value
         energyLossRate = (4 / 3) * sigma_T * c * F_KN * gamma ** 2
         return energyLossRate.to("erg/s")
@@ -81,7 +83,7 @@ class SynchrotronSelfCompton(RadiativeProcess):
         n_e,
         *args,
         ssa=False,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate,
     ):
         r"""Evaluates the flux SED (:math:`\nu F_{\nu}`) for synchrotron self-Compton,
@@ -111,7 +113,7 @@ class SynchrotronSelfCompton(RadiativeProcess):
         ssa : bool
             whether to consider or not the self-absorption, default false
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the electron 
             distribution

@@ -10,7 +10,7 @@ from agnpy.emission_regions import Blob
 from agnpy.synchrotron import Synchrotron
 from agnpy.targets import PointSourceBehindJet, SSDisk, SphericalShellBLR, RingDustTorus
 from agnpy.absorption import Absorption, EBL, ebl_files_dict
-from agnpy.utils.math import axes_reshaper
+from agnpy.utils.math import axes_reshaper, trapezoid
 from agnpy.utils.validation_utils import (
     make_comparison_plot,
     extract_columns_sample_file,
@@ -320,7 +320,7 @@ class TestAbsorptionMuS:
         _beta2[_beta2 < 0] = 0
 
         integrand = sigma_pp(np.sqrt(_beta2)) * _nph * (1 - _cospsi)
-        tau_my = (np.trapz(integrand, uu, axis=0)).to("")
+        tau_my = (trapezoid(integrand, uu, axis=0)).to("")
 
         print(tau_my / tau_dt_mu_s)
 

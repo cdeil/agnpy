@@ -40,6 +40,9 @@ The only dependencies are:
 * [scipy](https://www.scipy.org/) for interpolation 
 
 ## installation
+`agnpy` supports Python 3.11 through 3.15. The optional Gammapy backend requires
+Gammapy 2.2 or newer on Python 3.14 and 3.15.
+
 The code is available in the [python package index](https://pypi.org/project/agnpy/) and can be installed via `pip`
 
 ```bash

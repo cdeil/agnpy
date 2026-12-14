@@ -10,7 +10,7 @@ from agnpy import Synchrotron
 from agnpy.spectra import PowerLaw, BrokenPowerLaw
 from agnpy.emission_regions import Blob
 from agnpy.utils.conversion import Gauss_cgs_unit, nu_to_epsilon_prime
-from agnpy.utils.math import nu_to_integrate
+from agnpy.utils.math import nu_to_integrate, trapezoid
 
 
 class TestBlob:
@@ -186,7 +186,7 @@ class TestBlob:
         sed_flux_sync = Synchrotron(blob).sed_flux(nu_to_integrate)
         epsilon_prime = nu_to_epsilon_prime(nu_to_integrate, blob.z, blob.delta_D, m_e)
         u_sync_differential = blob.u_ph_synch_diff(epsilon_prime, sed_flux_sync)
-        u_sync_total = np.trapz(u_sync_differential, epsilon_prime)
+        u_sync_total = trapezoid(u_sync_differential, epsilon_prime)
         assert u.isclose(
             u_sync_total,
             blob.u_ph_synch,

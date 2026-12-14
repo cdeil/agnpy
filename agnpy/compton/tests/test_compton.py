@@ -15,7 +15,7 @@ from agnpy.targets import (
     CMB,
 )
 from agnpy.compton import SynchrotronSelfCompton, ExternalCompton
-from agnpy.utils.math import trapz_loglog
+from agnpy.utils.math import trapz_loglog, trapezoid
 from agnpy.utils.validation_utils import (
     make_comparison_plot,
     extract_columns_sample_file,
@@ -115,7 +115,7 @@ class TestSynchrotronSelfCompton:
         )
         blob = Blob(R_b=R_b, z=z_ssc, delta_D=10, Gamma=10, B=1 * u.G, n_e=n_e)
 
-        ssc_trapz = SynchrotronSelfCompton(blob, integrator=np.trapz)
+        ssc_trapz = SynchrotronSelfCompton(blob, integrator=trapezoid)
         ssc_trapz_loglog = SynchrotronSelfCompton(blob, integrator=trapz_loglog)
 
         nu = np.logspace(15, 28) * u.Hz
@@ -178,7 +178,7 @@ class TestExternalCompton:
         """Test EC on Disk for different integration methods."""
         r = 1e18 * u.cm
 
-        ec_disk_trapz = ExternalCompton(blob_ec, disk, r, integrator=np.trapz)
+        ec_disk_trapz = ExternalCompton(blob_ec, disk, r, integrator=trapezoid)
         ec_disk_trapz_loglog = ExternalCompton(
             blob_ec, disk, r, integrator=trapz_loglog
         )
@@ -237,7 +237,7 @@ class TestExternalCompton:
         """Test EC on BLR for different integration methods."""
         r = 1e18 * u.cm
 
-        ec_blr_trapz = ExternalCompton(blob_ec, blr, r, integrator=np.trapz)
+        ec_blr_trapz = ExternalCompton(blob_ec, blr, r, integrator=trapezoid)
         ec_blr_trapz_loglog = ExternalCompton(blob_ec, blr, r, integrator=trapz_loglog)
 
         nu = np.logspace(15, 28) * u.Hz
@@ -326,7 +326,7 @@ class TestExternalCompton:
         """Test EC on DT for different integration methods"""
         r = 1e20 * u.cm
 
-        ec_dt_trapz = ExternalCompton(blob_ec, dt, r, integrator=np.trapz)
+        ec_dt_trapz = ExternalCompton(blob_ec, dt, r, integrator=trapezoid)
         ec_dt_trapz_loglog = ExternalCompton(blob_ec, dt, r, integrator=trapz_loglog)
 
         nu = np.logspace(15, 28) * u.Hz

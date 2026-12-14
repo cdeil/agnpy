@@ -9,6 +9,7 @@ from astropy.constants import c, m_e
 
 from agnpy import Blob, Synchrotron, SynchrotronSelfCompton
 from agnpy.spectra import PowerLaw
+from agnpy.utils.math import trapezoid
 from agnpy.time_evolution import (
     BlobLTTIntegrator, BlobExpansion, TimeEvolution, synchrotron_loss, calc_seds_over_time,
 )
@@ -45,7 +46,7 @@ class TestKernel:
         assert len(tau) == len(W) == n
 
         # normalised to 1, peaked at 3c/4R, vanishing at both ends
-        assert np.isclose(np.trapz(W, tau), 1.0, rtol=1e-3)
+        assert np.isclose(trapezoid(W, tau), 1.0, rtol=1e-3)
         assert np.isclose(W[n // 2], 0.75 * C_CGS / R_cm, rtol=1e-12)
         assert W[0] == 0
         assert W[-1] == 0
@@ -63,7 +64,7 @@ class TestKernel:
         fully predictable, and this pins both the normalisation and the convergence rate.
         """
         tau, W = _constant_kernel_cgs(1e16, n)
-        assert np.isclose(np.trapz(W, tau), 1.0 - 1.0 / (n - 1) ** 2, rtol=1e-9)
+        assert np.isclose(trapezoid(W, tau), 1.0 - 1.0 / (n - 1) ** 2, rtol=1e-9)
 
     def test_expanding_shape_reduces_to_constant_kernel_at_zero_beta(self):
         rho, shape = _expanding_kernel_shape_cgs(0.0, 41)

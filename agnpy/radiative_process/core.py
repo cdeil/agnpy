@@ -1,6 +1,7 @@
 # core class describing all radiative processes
 import numpy as np
 import astropy.units as u
+from ..utils.math import trapezoid
 
 
 def _nu_logspace(nu_min, nu_max, nu_points=50):
@@ -39,7 +40,7 @@ class RadiativeProcess:
         """
         nu = _nu_logspace(nu_min, nu_max, nu_points)
         Fnu = self.sed_flux(nu) / nu
-        return np.trapz(Fnu, nu).to("erg cm-2 s-1")
+        return trapezoid(Fnu, nu).to("erg cm-2 s-1")
 
     def flux_integral(self, nu_min, nu_max, nu_points=50):
         """Evaluates the integral flux [cm-2 s-1] over a range of frequencies.
@@ -56,4 +57,4 @@ class RadiativeProcess:
         nu = _nu_logspace(nu_min, nu_max, nu_points)
         energy = nu.to("eV", equivalencies=u.spectral())
         dphidE = self.diff_energy_flux(nu)
-        return np.trapz(dphidE, energy).to("cm-2 s-1")
+        return trapezoid(dphidE, energy).to("cm-2 s-1")

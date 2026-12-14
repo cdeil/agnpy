@@ -6,6 +6,7 @@ from ..utils.math import (
     gamma_e_to_integrate,
     mu_to_integrate,
     phi_to_integrate,
+    trapezoid,
 )
 from ..utils.conversion import nu_to_epsilon_prime, to_R_g_units
 from ..utils.geometry import x_re_shell, mu_star_shell, x_re_ring
@@ -34,10 +35,10 @@ class ExternalCompton(RadiativeProcess):
     r : :class:`~astropy.units.Quantity`
         distance of the blob from the Black Hole (i.e. from the target photons)
     integrator : func
-        function to be used for integration (default = `np.trapz`)
+        function to be used for integration (default = :func:`~agnpy.utils.math.trapezoid`)
     """
 
-    def __init__(self, blob, target, r=None, integrator=np.trapz):
+    def __init__(self, blob, target, r=None, integrator=trapezoid):
         self.blob = blob
         self.target = target
         self.r = r
@@ -72,7 +73,7 @@ class ExternalCompton(RadiativeProcess):
         u_0,
         n_e,
         *args,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate,
         mu=mu_to_integrate,
         phi=phi_to_integrate
@@ -107,7 +108,7 @@ class ExternalCompton(RadiativeProcess):
         \*args
             parameters of the electron energy distribution (k_e, p, ...)
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the electron 
             distribution
@@ -128,8 +129,8 @@ class ExternalCompton(RadiativeProcess):
         kernel = compton_kernel(_gamma, _epsilon_s, epsilon_0, mu_s, _mu, _phi)
         integrand = N_e / np.power(_gamma, 2) * kernel
         integral_gamma = integrator(integrand, gamma, axis=0)
-        integral_mu = np.trapz(integral_gamma, mu, axis=0)
-        integral_phi = np.trapz(integral_mu, phi, axis=0)
+        integral_mu = trapezoid(integral_gamma, mu, axis=0)
+        integral_phi = trapezoid(integral_mu, phi, axis=0)
         prefactor_num = (
             3 * c * sigma_T * u_0 * np.power(epsilon_s, 2) * np.power(delta_D, 3)
         )
@@ -173,7 +174,7 @@ class ExternalCompton(RadiativeProcess):
         r,
         n_e,
         *args,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate
     ):
         r"""Evaluates the flux SED (:math:`\nu F_{\nu}`) for external Compton 
@@ -208,7 +209,7 @@ class ExternalCompton(RadiativeProcess):
         \*args
             parameters of the electron energy distribution (k_e, p, ...)
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the electron 
             distribution
@@ -274,7 +275,7 @@ class ExternalCompton(RadiativeProcess):
         r,
         n_e,
         *args,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate,
         mu_size=100,
         phi=phi_to_integrate
@@ -316,7 +317,7 @@ class ExternalCompton(RadiativeProcess):
         \*args
             parameters of the electron energy distribution (k_e, p, ...)
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the electron 
             distribution
@@ -356,8 +357,8 @@ class ExternalCompton(RadiativeProcess):
             * kernel
         )
         integral_gamma = integrator(integrand, gamma, axis=0)
-        integral_mu = np.trapz(integral_gamma, mu, axis=0)
-        integral_phi = np.trapz(integral_mu, phi, axis=0)
+        integral_mu = trapezoid(integral_gamma, mu, axis=0)
+        integral_phi = trapezoid(integral_mu, phi, axis=0)
         prefactor_num = (
             9
             * sigma_T
@@ -410,7 +411,7 @@ class ExternalCompton(RadiativeProcess):
         r,
         n_e,
         *args,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate,
         mu=mu_to_integrate,
         phi=phi_to_integrate
@@ -448,7 +449,7 @@ class ExternalCompton(RadiativeProcess):
         \*args
             parameters of the electron energy distribution (k_e, p, ...)
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the electron 
             distribution
@@ -471,8 +472,8 @@ class ExternalCompton(RadiativeProcess):
         kernel = compton_kernel(_gamma, _epsilon_s, epsilon_line, mu_s, mu_star, _phi)
         integrand = 1 / np.power(x, 2) * N_e / np.power(_gamma, 2) * kernel
         integral_gamma = integrator(integrand, gamma, axis=0)
-        integral_mu = np.trapz(integral_gamma, mu, axis=0)
-        integral_phi = np.trapz(integral_mu, phi, axis=0)
+        integral_mu = trapezoid(integral_gamma, mu, axis=0)
+        integral_phi = trapezoid(integral_mu, phi, axis=0)
         prefactor_num = (
             3
             * sigma_T
@@ -526,7 +527,7 @@ class ExternalCompton(RadiativeProcess):
         r,
         n_e,
         *args,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate,
         phi=phi_to_integrate
     ):
@@ -563,7 +564,7 @@ class ExternalCompton(RadiativeProcess):
         \*args
             parameters of the electron energy distribution (k_e, p, ...)
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the electron 
             distribution
@@ -586,7 +587,7 @@ class ExternalCompton(RadiativeProcess):
         kernel = compton_kernel(_gamma, _epsilon_s, epsilon_dt, mu_s, mu, _phi)
         integrand = N_e / np.power(_gamma, 2) * kernel
         integral_gamma = integrator(integrand, gamma, axis=0)
-        integral_phi = np.trapz(integral_gamma, phi, axis=0)
+        integral_phi = trapezoid(integral_gamma, phi, axis=0)
         prefactor_num = (
             3 * sigma_T * xi_dt * L_disk * np.power(epsilon_s, 2) * np.power(delta_D, 3)
         )

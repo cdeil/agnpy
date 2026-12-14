@@ -18,7 +18,7 @@ from agnpy.spectra import (
     InterpolatedDistribution,
 )
 from agnpy.utils.conversion import mec2
-from agnpy.utils.math import power_law_integral
+from agnpy.utils.math import power_law_integral, trapezoid
 
 def assert_series_equal_ignore_pos(s1, s2, ignore_pos, **kwargs):
     s1_cmp = s1.drop(s1.index[ignore_pos])
@@ -552,8 +552,10 @@ class TestSpectraTimeEvolution:
         gamma_logspace = np.logspace(np.log10(gamma_min), np.log10(gamma_max), 200)
         density = n_e_pl(gamma_logspace) * V
         params = FnParams(gamma_logspace, None, None)
-        synchrotron_losses = np.trapezoid(-1 * synchrotron_loss(synchrotron)(params) * density, gamma_logspace)
-        ssc_losses = np.trapezoid(-1 * ssc_loss(ssc)(params) * density, gamma_logspace)
+        synchrotron_losses = trapezoid(
+            -1 * synchrotron_loss(synchrotron)(params) * density, gamma_logspace
+        )
+        ssc_losses = trapezoid(-1 * ssc_loss(ssc)(params) * density, gamma_logspace)
 
         sphere_area = Distance(z=blob.z).to("cm") ** 2 * 4 * np.pi
         synchrotron_radiation_total = synchrotron.energy_flux_integral(1e5 * u.Hz, 1e30 * u.Hz) * sphere_area

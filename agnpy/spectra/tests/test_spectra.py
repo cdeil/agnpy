@@ -16,7 +16,7 @@ from agnpy.spectra import (
     InterpolatedDistribution,
     SmoothBrokenPowerLaw,
 )
-from agnpy.utils.math import trapz_loglog, power_law_integral
+from agnpy.utils.math import trapz_loglog, power_law_integral, trapezoid
 from agnpy.utils.conversion import mec2, mpc2
 
 agnpy_dir = Path(__file__).parent.parent.parent  # go to the agnpy root
@@ -125,7 +125,7 @@ class TestPowerLaw:
     @pytest.mark.parametrize("gamma_min", np.logspace(0, 2, 3))
     @pytest.mark.parametrize("gamma_max", np.logspace(4, 6, 3))
     @pytest.mark.parametrize("gamma_power", [0, 1])
-    @pytest.mark.parametrize("integrator", [np.trapz, trapz_loglog])
+    @pytest.mark.parametrize("integrator", [trapezoid, trapz_loglog])
     def test_power_law_integral(self, p, gamma_min, gamma_max, gamma_power, integrator):
         """Test the integration of the power law for different parameters and
         integrating function."""
@@ -226,7 +226,7 @@ class TestBrokenPowerLaw:
     @pytest.mark.parametrize("gamma_min", np.logspace(0, 2, 3))
     @pytest.mark.parametrize("gamma_max", np.logspace(6, 8, 3))
     @pytest.mark.parametrize("gamma_power", [0, 1])
-    @pytest.mark.parametrize("integrator", [np.trapz, trapz_loglog])
+    @pytest.mark.parametrize("integrator", [trapezoid, trapz_loglog])
     def test_broken_power_law_integral(
         self, p1, p2, gamma_b, gamma_min, gamma_max, gamma_power, integrator
     ):

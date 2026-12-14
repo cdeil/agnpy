@@ -5,7 +5,7 @@ import astropy.units as u
 from astropy.coordinates import Distance
 from astropy.modeling.models import BlackBody
 from ..utils.conversion import mec2
-from ..utils.math import axes_reshaper
+from ..utils.math import axes_reshaper, trapezoid
 
 
 __all__ = [
@@ -389,7 +389,7 @@ class SSDisk:
         _T = SSDisk.evaluate_T(_R, M_BH, m_dot, R_in)
         _I_nu = BlackBody().evaluate(_nu, _T, scale=1)
         integrand = _R / np.power(d_L, 2) * _I_nu * u.sr
-        F_nu = 2 * np.pi * np.trapz(integrand, R, axis=0)
+        F_nu = 2 * np.pi * trapezoid(integrand, R, axis=0)
         return mu_s * (nu * F_nu).to("erg cm-2 s-1")
 
     @staticmethod
@@ -410,7 +410,7 @@ class SSDisk:
         )
         # renormalise, the factor 2 includes the two sides of the Disk
         A = 4 * np.pi * d_L ** 2
-        L = 2 * (np.trapz(F_nu_norm, nu_to_integrate) * A).to("erg s-1")
+        L = 2 * (trapezoid(F_nu_norm, nu_to_integrate) * A).to("erg s-1")
         norm = (L_disk / L).to_value("")
         return norm * SSDisk.evaluate_multi_T_bb_sed(
             nu, z, M_BH, m_dot, R_in, R_out, d_L, mu_s
@@ -462,7 +462,7 @@ class SSDisk:
             )
             integrand *= integrand_prefactor
 
-        integral = np.trapz(integrand, mu, axis=0)
+        integral = trapezoid(integrand, mu, axis=0)
         return (prefactor * integral).to("erg cm-3")
 
 
@@ -539,7 +539,7 @@ class SphericalShellBLR:
                 1 - blob.Beta * _mu_star, 2
             )
             integrand *= integrand_prefactor
-        integral = np.trapz(integrand, mu, axis=0)
+        integral = trapezoid(integrand, mu, axis=0)
         return (prefactor * integral).to("erg cm-3")
 
 

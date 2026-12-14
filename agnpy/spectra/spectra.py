@@ -7,6 +7,7 @@ import astropy.units as u
 from astropy.constants import m_e, m_p, c
 from scipy.interpolate import CubicSpline
 import matplotlib.pyplot as plt
+from ..utils.math import trapezoid
 
 
 __all__ = [
@@ -34,7 +35,9 @@ class ParticleDistribution(ABC):
         function to be used to integrate the particle distribution
     """
 
-    def __init__(self, gamma_min, gamma_max, mass=m_e, integrator=np.trapz, tag="ParticleDistribution"):
+    def __init__(
+        self, gamma_min, gamma_max, mass=m_e, integrator=trapezoid, tag="ParticleDistribution"
+    ):
         self.gamma_min = gamma_min
         self.gamma_max = gamma_max
         if mass is m_e:
@@ -53,7 +56,7 @@ class ParticleDistribution(ABC):
 
     @staticmethod
     def integral(
-        self, gamma_low, gamma_up, gamma_power=0, integrator=np.trapz, **kwargs
+        self, gamma_low, gamma_up, gamma_power=0, integrator=trapezoid, **kwargs
     ):
         """Integral of the particle distribution over the range gamma_low,
         gamma_up for a general set of parameters.
@@ -67,7 +70,7 @@ class ParticleDistribution(ABC):
         gamma_power : int
             power of gamma to raise the particle distribution before integration
         integrator: func
-            function to be used for integration, default is :class:`~numpy.trapz`
+            function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
         kwargs : dict
             parameters of the particle distribution
         """
@@ -250,7 +253,7 @@ class PowerLaw(ParticleDistribution):
     mass : :class:`~astropy.units.Quantity`
         particle mass, default is the electron mass
     integrator : func
-        function to be used for integration, default is :class:`~numpy.trapz`
+        function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
     """
 
     def __init__(
@@ -260,7 +263,7 @@ class PowerLaw(ParticleDistribution):
         gamma_min=10,
         gamma_max=1e5,
         mass=m_e,
-        integrator=np.trapz,
+        integrator=trapezoid,
     ):
         super().__init__(gamma_min, gamma_max, mass, integrator, "PowerLaw")
         self.k = k
@@ -333,7 +336,7 @@ class BrokenPowerLaw(ParticleDistribution):
     mass : :class:`~astropy.units.Quantity`
         particle mass, default is the electron mass
     integrator : func
-        function to be used for integration, default is :class:`~numpy.trapz`
+        function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
     """
 
     def __init__(
@@ -345,7 +348,7 @@ class BrokenPowerLaw(ParticleDistribution):
         gamma_min=10,
         gamma_max=1e7,
         mass=m_e,
-        integrator=np.trapz,
+        integrator=trapezoid,
     ):
         super().__init__(gamma_min, gamma_max, mass, integrator, "BrokenPowerLaw")
         self.k = k
@@ -444,7 +447,7 @@ class LogParabola(ParticleDistribution):
     mass : :class:`~astropy.units.Quantity`
         particle mass, default is the electron mass
     integrator : func
-        function to be used for integration, default is :class:`~numpy.trapz`
+        function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
     """
 
     def __init__(
@@ -456,7 +459,7 @@ class LogParabola(ParticleDistribution):
         gamma_min=10,
         gamma_max=1e7,
         mass=m_e,
-        integrator=np.trapz,
+        integrator=trapezoid,
     ):
         super().__init__(gamma_min, gamma_max, mass, integrator, "LogParabola")
         self.k = k
@@ -545,7 +548,7 @@ class ExpCutoffPowerLaw(ParticleDistribution):
     mass : :class:`~astropy.units.Quantity`
         particle mass, default is the electron mass
     integrator : func
-        function to be used for integration, default is :class:`~numpy.trapz`
+        function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
     """
 
     def __init__(
@@ -556,7 +559,7 @@ class ExpCutoffPowerLaw(ParticleDistribution):
         gamma_min=10,
         gamma_max=1e5,
         mass=m_e,
-        integrator=np.trapz,
+        integrator=trapezoid,
     ):
         super().__init__(gamma_min, gamma_max, mass, integrator, "ExpCutoffPowerLaw")
         self.k = k
@@ -637,7 +640,7 @@ class ExpCutoffBrokenPowerLaw(ParticleDistribution):
     mass : `~astropy.units.Quantity`
         particle mass, default is the electron mass
     integrator : func
-        function to be used for integration, default is :class:`~numpy.trapz`
+        function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
     """
 
     def __init__(
@@ -650,7 +653,7 @@ class ExpCutoffBrokenPowerLaw(ParticleDistribution):
         gamma_min=10,
         gamma_max=1e7,
         mass=m_e,
-        integrator=np.trapz,
+        integrator=trapezoid,
     ):
         super().__init__(gamma_min, gamma_max, mass, integrator, "ExpCutoffBrokenPowerLaw")
         self.k = k
@@ -752,12 +755,12 @@ class InterpolatedDistribution(ParticleDistribution):
     mass : :class:`~astropy.units.Quantity`
         particle mass, default is the electron mass
     integrator : func
-        function to be used for integration, default is :class:`~numpy.trapz`
+        function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
     interpolator : class
         class to be used for interpolation, default is :class:`~scipy.interpolate.CubicSpline`
     """
 
-    def __init__(self, gamma, n, norm=1, mass=m_e, integrator=np.trapz, interpolator=CubicSpline):
+    def __init__(self, gamma, n, norm=1, mass=m_e, integrator=trapezoid, interpolator=CubicSpline):
         super().__init__(gamma[0], gamma[-1], mass, integrator, "InterpolatedDistribution")
         if n.unit != u.Unit("cm-3"):
             raise ValueError(
@@ -895,7 +898,7 @@ class SmoothBrokenPowerLaw (ParticleDistribution):
         mass : :class:`~astropy.units.Quantity`
             particle mass, default is the electron mass
         integrator : func
-            function to be used for integration, default is :class:`~numpy.trapz`
+            function to be used for integration, default is :func:`~agnpy.utils.math.trapezoid`
         """
     def __init__(
         self,
@@ -906,7 +909,7 @@ class SmoothBrokenPowerLaw (ParticleDistribution):
         gamma_min=10,
         gamma_max=1e7,
         mass=m_e,
-        integrator=np.trapz,
+        integrator=trapezoid,
     ):
         super().__init__(gamma_min, gamma_max, mass, integrator, "SmoothBrokenPowerLaw")
         self.k = k

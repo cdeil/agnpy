@@ -2,7 +2,7 @@
 import numpy as np
 import astropy.units as u
 from astropy.constants import e, c, m_p
-from ..utils.math import axes_reshaper, gamma_e_to_integrate
+from ..utils.math import axes_reshaper, gamma_e_to_integrate, trapezoid
 from ..utils.conversion import nu_to_epsilon_prime, B_to_cgs, lambda_c_p
 from ..radiative_process import RadiativeProcess
 from .synchrotron import single_particle_synch_power, tau_to_attenuation
@@ -27,11 +27,11 @@ class ProtonSynchrotron(RadiativeProcess):
         propagated to :func:`~agnpy.synchrotron.Synchrotron.sed_luminosity` and
         :func:`~agnpy.synchrotron.Synchrotron.sed_flux`.
     integrator : func
-        function to be used for integration (default = `np.trapz`)
+        function to be used for integration (default = :func:`~agnpy.utils.math.trapezoid`)
 	"""
 
-    #def __init__(self, blob, ssa=False, integrator=np.trapz):
-    def __init__(self, blob, integrator=np.trapz):
+    #def __init__(self, blob, ssa=False, integrator=trapezoid):
+    def __init__(self, blob, integrator=trapezoid):
         self.blob = blob
         #self.ssa = ssa
         self.integrator = integrator
@@ -45,7 +45,7 @@ class ProtonSynchrotron(RadiativeProcess):
     #     R_b,
     #     n_p,
     #     *args,
-    #     integrator=np.trapz,
+    #     integrator=trapezoid,
     #     gamma=gamma_e_to_integrate,
     # ):
     #     """Computes the synchrotron self-absorption opacity for a general set
@@ -77,7 +77,7 @@ class ProtonSynchrotron(RadiativeProcess):
         n_p,
         *args,
         # ssa=False,
-        integrator=np.trapz,
+        integrator=trapezoid,
         gamma=gamma_e_to_integrate,
     ):
         r"""Evaluates the flux SED (:math:`\nu F_{\nu}`) due to synchrotron radiation,
@@ -109,7 +109,7 @@ class ProtonSynchrotron(RadiativeProcess):
         # ssa : bool
         #     whether to consider or not the self-absorption, default false
         integrator : func
-            which function to use for integration, default `numpy.trapz`
+            which function to use for integration, default :func:`~agnpy.utils.math.trapezoid`
         gamma : :class:`~numpy.ndarray`
             array of Lorentz factor over which to integrate the proton
             distribution

@@ -27,6 +27,15 @@ def integral_line_loglog(x_min, x_max, m, n):
 class TestMathUtils:
     """test uitls.math"""
 
+    def test_trapezoid_preserves_units_and_axis(self):
+        time = [1, 3, 6] * u.s
+        luminosity = [[2, 5], [4, 7], [10, 13]] * u.erg / u.s
+
+        energy = math.trapezoid(luminosity, time, axis=0)
+
+        assert energy.unit == u.erg
+        np.testing.assert_array_equal(energy.value, [27, 42])
+
     @pytest.mark.parametrize("m", np.arange(-2, 2.5, 0.5))
     @pytest.mark.parametrize("n", np.arange(-2, 2.5, 0.5))
     def test_trapz_log_log(self, m, n):

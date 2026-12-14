@@ -8,6 +8,7 @@ from ..utils.math import (
     log,
     mu_to_integrate,
     phi_to_integrate,
+    trapezoid,
     min_rel_distance,
 )
 from ..utils.geometry import (
@@ -168,7 +169,7 @@ class Absorption:
 
         integrand = (1 - _cos_psi) / x**2 * sigma(s)
         # integrate
-        integral = np.trapz(integrand, uu, axis=0)
+        integral = trapezoid(integrand, uu, axis=0)
         prefactor = L_0 / (4 * np.pi * epsilon_0 * m_e * c**3)
         return (prefactor * integral).to_value("")
 
@@ -257,9 +258,9 @@ class Absorption:
             * sigma(s)
             * (1 - _cos_psi)
         )
-        integral_R_tilde = np.trapz(integrand, R_tilde, axis=0)
-        integral_phi = np.trapz(integral_R_tilde, phi, axis=0)
-        integral = np.trapz(integral_phi, l_tilde, axis=0)
+        integral_R_tilde = trapezoid(integrand, R_tilde, axis=0)
+        integral_phi = trapezoid(integral_R_tilde, phi, axis=0)
+        integral = trapezoid(integral_phi, l_tilde, axis=0)
         prefactor = 3 * L_disk / ((4 * np.pi) ** 2 * eta * m_e * c**3 * R_g)
         return (prefactor * integral).to_value("")
 
@@ -344,9 +345,9 @@ class Absorption:
         s = _epsilon_1 * epsilon_line * (1 - _cos_psi) / 2
         integrand = (1 - _cos_psi) / x**2 * sigma(s)
         # integrate
-        integral_mu = np.trapz(integrand, mu, axis=0)
-        integral_phi = np.trapz(integral_mu, phi, axis=0)
-        integral = np.trapz(integral_phi, l, axis=0)
+        integral_mu = trapezoid(integrand, mu, axis=0)
+        integral_phi = trapezoid(integral_mu, phi, axis=0)
+        integral = trapezoid(integral_phi, l, axis=0)
         prefactor = (L_disk * xi_line) / (
             (4 * np.pi) ** 2 * epsilon_line * m_e * c**3
         )
@@ -427,9 +428,9 @@ class Absorption:
         s = _epsilon_1 * epsilon_line * (1 - _cos_psi) / 2
         integrand = (1 - _cos_psi) / x**2 * sigma(s)
         # integrate
-        integral_mu = np.trapz(integrand, mu, axis=0)
-        integral_phi = np.trapz(integral_mu, phi, axis=0)
-        integral = np.trapz(integral_phi, uu, axis=0)
+        integral_mu = trapezoid(integrand, mu, axis=0)
+        integral_phi = trapezoid(integral_mu, phi, axis=0)
+        integral = trapezoid(integral_phi, uu, axis=0)
         prefactor = (L_disk * xi_line) / (
             (4 * np.pi) ** 2 * epsilon_line * m_e * c**3
         )
@@ -526,8 +527,8 @@ class Absorption:
         s = _epsilon_1 * epsilon_dt * (1 - _cos_psi) / 2
         integrand = (1 - _cos_psi) / x**2 * sigma(s)
         # integrate
-        integral_phi = np.trapz(integrand, phi, axis=0)
-        integral = np.trapz(integral_phi, l, axis=0)
+        integral_phi = trapezoid(integrand, phi, axis=0)
+        integral = trapezoid(integral_phi, l, axis=0)
         prefactor = (L_disk * xi_dt) / (8 * np.pi**2 * epsilon_dt * m_e * c**3)
         return (prefactor * integral).to_value("")
 
@@ -591,8 +592,8 @@ class Absorption:
         s = _epsilon_1 * epsilon_dt * (1 - _cos_psi) / 2
         integrand = (1 - _cos_psi) / x**2 * sigma(s)
         # integrate
-        integral_phi = np.trapz(integrand, phi_re, axis=0)
-        integral = np.trapz(integral_phi, uu, axis=0)
+        integral_phi = trapezoid(integrand, phi_re, axis=0)
+        integral = trapezoid(integral_phi, uu, axis=0)
         prefactor = (L_disk * xi_dt) / (8 * np.pi**2 * epsilon_dt * m_e * c**3)
         return (prefactor * integral).to_value("")
 
@@ -691,7 +692,7 @@ class Absorption:
         _s = _epsilon * _epsilon1 / 2
         _n_synch = n_synch[..., np.newaxis]
 
-        return (2 * blob.R_b * np.trapz(_n_synch * sigma(_s), epsilon, axis=0)).to("")
+        return (2 * blob.R_b * trapezoid(_n_synch * sigma(_s), epsilon, axis=0)).to("")
 
     def tau(self, nu):
         """optical depth

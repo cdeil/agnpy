@@ -8,7 +8,7 @@ from pathlib import Path
 from agnpy.emission_regions import Blob
 from agnpy.spectra import PowerLaw, LogParabola, BrokenPowerLaw
 from agnpy.synchrotron import Synchrotron, nu_synch_peak
-from agnpy.utils.math import trapz_loglog
+from agnpy.utils.math import trapz_loglog, trapezoid
 
 from agnpy.utils.validation_utils import (
     make_comparison_plot,
@@ -191,7 +191,7 @@ class TestSynchrotron:
         )
         blob = Blob(R_b=R_b, z=z, delta_D=10, Gamma=10, B=1 * u.G, n_e=n_e)
 
-        synch_trapz = Synchrotron(blob, integrator=np.trapz)
+        synch_trapz = Synchrotron(blob, integrator=trapezoid)
         synch_trapz_loglog = Synchrotron(blob, integrator=trapz_loglog)
 
         nu = np.logspace(8, 23) * u.Hz

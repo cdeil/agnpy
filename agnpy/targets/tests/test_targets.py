@@ -5,6 +5,7 @@ import pytest
 from astropy.coordinates import Distance
 from astropy.constants import M_sun, G, sigma_sb
 from agnpy.emission_regions import Blob
+from agnpy.utils.math import trapezoid
 from agnpy.targets import (
     CMB,
     PointSourceBehindJet,
@@ -199,7 +200,7 @@ class TestSSDisk:
         d_L = Distance(z=z).to("cm")
         F_nu = sed / nu
         # renormalise, the factor 2 includes the two sides of the Disk
-        L = 2 * (4 * np.pi * np.power(d_L, 2) * np.trapz(F_nu, nu, axis=0))
+        L = 2 * (4 * np.pi * np.power(d_L, 2) * trapezoid(F_nu, nu, axis=0))
         assert u.isclose(L, L_disk_test, atol=0 * u.Unit("erg s-1"), rtol=0.1)
 
 
@@ -318,7 +319,7 @@ class TestRingDustTorus:
         # compute back the luminosity
         d_L = Distance(z=z).to("cm")
         F_nu = sed / nu
-        L = 4 * np.pi * np.power(d_L, 2) * np.trapz(F_nu, nu, axis=0)
+        L = 4 * np.pi * np.power(d_L, 2) * trapezoid(F_nu, nu, axis=0)
         # this should be smaller than L_dt, which should be the luminosity
         # computed integrating the black body over the entire energy range
         assert L < L_dt

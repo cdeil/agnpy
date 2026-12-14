@@ -135,6 +135,7 @@ from astropy.constants import c as c_light
 from scipy.interpolate import interp1d
 
 from agnpy import Blob
+from agnpy.utils.math import trapezoid
 from agnpy.time_evolution.time_evolution import TimeEvolution
 from agnpy.time_evolution.types import BlobExpansion
 
@@ -301,7 +302,7 @@ class BlobLTTWindow:
             snapshot_times_s, table, axis=1, kind="linear", assume_sorted=True
         )
         seds = interp(clipped_quadrature_times_s)  # (n_nu, n_kernel)
-        return np.trapz(
+        return trapezoid(
             self._W_cgs[np.newaxis, :] * seds, quadrature_times_s, axis=1
         ) << _SED_UNIT
 
